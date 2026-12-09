@@ -22,6 +22,12 @@ class MatkulIn(BaseModel):
     sks: int = Field(ge=1, le=6, examples=[3])
 
 
+class MatkulOut(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$", examples=["IF25-22014"])
+    nama: str = Field(min_length=3, examples=["Pengembangan Aplikasi Web"])
+    sks: int = Field(ge=1, le=6, examples=[3])
+
+
 def wajib_kunci(x_kunci: str | None = Header(default=None, alias="X-Kunci")):
     """Dependency pengayaan untuk endpoint yang mengubah data."""
     if x_kunci != f"rahasia-{NIM}":
@@ -35,7 +41,7 @@ def cari_matkul(kode: str) -> dict | None:
     return next((matkul for matkul in DATA if matkul["kode"] == kode), None)
 
 
-@router.get("")
+@router.get("", response_model=list[MatkulOut])
 def daftar_matkul(
     sks: int | None = Query(default=None, description="Saring berdasarkan jumlah SKS"),
     batas: int = Query(default=5 + A, ge=1, description="Jumlah maksimum data"),
@@ -46,7 +52,7 @@ def daftar_matkul(
     return hasil[:batas]
 
 
-@router.get("/{kode}")
+@router.get("/{kode}", response_model=MatkulOut)
 def detail_matkul(kode: str):
     matkul = cari_matkul(kode)
     if matkul is None:
@@ -57,7 +63,12 @@ def detail_matkul(kode: str):
     return matkul
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(wajib_kunci)])
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=MatkulOut,
+    dependencies=[Depends(wajib_kunci)],
+)
 def tambah_matkul(matkul: MatkulIn):
     if cari_matkul(matkul.kode) is not None:
         raise HTTPException(
@@ -69,7 +80,7 @@ def tambah_matkul(matkul: MatkulIn):
     return data_baru
 
 
-@router.put("/{kode}", dependencies=[Depends(wajib_kunci)])
+@router.put("/{kode}", response_model=MatkulOut, dependencies=[Depends(wajib_kunci)])
 def ubah_matkul(kode: str, matkul: MatkulIn):
     data_lama = cari_matkul(kode)
     if data_lama is None:
