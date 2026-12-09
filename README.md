@@ -13,10 +13,12 @@ Hands-on Pertemuan 11 IF25-22014 Pengembangan Aplikasi Web, dikerjakan dari star
 
 - Soal 1.1: `GET /matkul` menerima query `sks` opsional untuk menyaring data dan query `batas` dengan nilai bawaan 14. Alasannya, query parameter cocok untuk penyaring dan pembatas daftar tanpa mengubah alamat sumber daya.
 - Soal 1.2: `GET /matkul/{kode}` mengembalikan detail mata kuliah, atau 404 dengan pesan bila kode tidak ditemukan. Alasannya, kode pada path mengidentifikasi satu sumber daya tertentu.
+- Query `sks=tiga` membalas 422 dengan `loc` `["query", "sks"]` dan `msg` "Input should be a valid integer, unable to parse string as an integer".
+- `GET /halo/{nama}` membalas pesan sapaan, misalnya `GET /halo/Nazwa` menghasilkan `{"pesan": "Halo, Nazwa!"}`.
 
 ### Tingkat 2
 
-- Soal 2.1: Model `MatkulIn` mewajibkan pola kode `IF00-00000`, nama minimal 3 huruf, dan SKS 1 sampai 6. `POST /matkul` mengembalikan 201 untuk data baru dan 409 bila kode sudah ada. Alasannya, Pydantic memvalidasi body sebelum data masuk ke penyimpanan.
+- Soal 2.1: Model `MatkulIn` dan `MatkulOut` mewajibkan pola kode `IF00-00000`, nama minimal 3 huruf, dan SKS 1 sampai 6. `POST /matkul` mengembalikan 201 untuk data baru dan 409 bila kode sudah ada. Alasannya, Pydantic memvalidasi body sebelum data masuk ke penyimpanan dan response model menjaga bentuk data yang keluar.
 - Soal 2.2: `PUT /matkul/{kode}` mengubah data yang ada dan `DELETE /matkul/{kode}` menghapusnya dengan status 204. SKS 9 ditolak FastAPI dengan status 422 karena melewati batas maksimum 6.
 
 ### Tingkat 3
