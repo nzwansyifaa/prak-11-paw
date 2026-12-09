@@ -60,6 +60,33 @@ def test_ubah_dan_hapus():
     assert client.get("/matkul/IF25-21099").status_code == 404
 
 
+def test_halo_dan_query_tidak_valid():
+    respons = client.get("/halo/Nazwa")
+    assert respons.status_code == 200
+    assert respons.json() == {"pesan": "Halo, Nazwa!"}
+
+    respons = client.get("/matkul", params={"sks": "tiga"})
+    assert respons.status_code == 422
+    detail = respons.json()["detail"][0]
+    assert detail["loc"] == ["query", "sks"]
+    assert "valid integer" in detail["msg"]
+
+
+def test_empat_body_tidak_valid():
+    bodies = [
+        {"kode": "PAW-11", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+        {"kode": "IF25-22020", "nama": "PA", "sks": 3},
+        {"kode": "IF25-22020", "nama": "Sistem Operasi", "sks": 9},
+        {"kode": "IF25-22020", "nama": "Sistem Operasi", "sks": "tiga"},
+    ]
+    for body in bodies:
+        respons = client.post("/matkul", json=body, headers=KUNCI)
+        assert respons.status_code == 422
+        detail = respons.json()["detail"][0]
+        assert detail["loc"][0] == "body"
+        assert detail["msg"]
+
+
 def test_cors_nextjs():
     respons = client.options(
         "/matkul",
